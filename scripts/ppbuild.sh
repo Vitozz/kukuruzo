@@ -18,14 +18,11 @@ def_prefix="/usr" #префикс для сборки пси+
 #DEFAULT OPTIONS/ОПЦИИ ПО УМОЛЧАНИЮ
 spell_flag="-DUSE_ENCHANT=OFF -DUSE_HUNSPELL=ON -DUSE_ASPELL=OFF"
 spellchek_engine="hunspell" #enchant, aspell
-chat_type="webengine" #webkit, basic, webengine
-iswebkit=0
 defualt_qt_ver=6
 use_plugins="*"
 build_psi_plus="ON"
 let cpu_count=$(grep -c ^processor /proc/cpuinfo)
 devm=0
-wbkt=0
 pref=0
 clear_tmp_on_exit=1 #очищать каталог сборки при выходе из скрипта
 #
@@ -150,12 +147,11 @@ read_options ()
     local inc=0
     while read -r line; do
       case ${inc} in
-      "0" ) iswebkit=$(echo ${line});;
-      "1" ) defualt_qt_ver=$(echo ${line});;
-      "2" ) pluginlist=$(echo ${line});;
-      "3" ) spellchek_engine=$(echo ${line});;
-      "4" ) buildpsi=$(echo ${line});;
-      "5" ) build_psi_plus=$(echo ${line});;
+      "0" ) defualt_qt_ver=$(echo ${line});;
+      "1" ) pluginlist=$(echo ${line});;
+      "2" ) spellchek_engine=$(echo ${line});;
+      "3" ) buildpsi=$(echo ${line});;
+      "4" ) build_psi_plus=$(echo ${line});;
       esac
       let "inc+=1"
     done < ${config_file}
@@ -393,11 +389,6 @@ compile_psiplus ()
   else
     flags="${flags}"
   fi
-  if [ ${iswebkit} -eq 0 ]; then
-    flags="${flags} -DCHAT_TYPE=basic"
-  else
-    flags="${flags} -DCHAT_TYPE=${chat_type}"
-  fi
   cd ${bld_dir}
   cbuild_path=${workdir}
   if [ ! -z "$2" ]; then
@@ -428,11 +419,6 @@ install_pp_to_home ()
   prepare_builddir ${builddir}
   cd ${builddir}
   flags="${DEF_CMAKE_FLAGS} -DCMAKE_BUILD_TYPE=${DEF_CMAKE_BUILD_TYPE} -DENABLE_PLUGINS=ON -DBUILD_PSIMEDIA=ON -DBUNDLED_OMEMO_C_ALL=ON -DVERBOSE_PROGRAM_NAME=ON -DCMAKE_INSTALL_PREFIX=${home}/build/psi-plus"
-  if [ ${iswebkit} -eq 0 ]; then
-    flags="${flags} -DCHAT_TYPE=basic"
-  else
-    flags="${flags} -DCHAT_TYPE=${chat_type}"
-  fi
   cd ${builddir}
   cbuild_path=${workdir}
   echo "--Starting cmake 
@@ -455,12 +441,6 @@ build_all_psiplus ()
   prepare_builddir ${builddir}
   cd ${builddir}
   flags="${DEF_CMAKE_FLAGS} -DCMAKE_BUILD_TYPE=${DEF_CMAKE_BUILD_TYPE} -DBUILD_PLUGINS=${DEF_PLUG_LIST} -DENABLE_PLUGINS=ON -DBUILD_PSIMEDIA=ON -DBUNDLED_OMEMO_C_ALL=ON -DDEV_MODE=ON -DBUILD_DEV_PLUGINS=ON"
-  if [ ${iswebkit} -eq 0 ]; then
-    flags="${flags} -DCHAT_TYPE=basic"
-  else
-    flags="${flags} -DCHAT_TYPE=${chat_type}"
-  fi
-  
   cd ${builddir}
   cbuild_path=${workdir}
   echo "--Starting cmake 
@@ -728,11 +708,6 @@ compile_psi_mxe()
   if [ ${devm} -eq 1 ]; then
     flags="${flags} -DENABLE_PLUGINS=ON -DBUILD_PSIMEDIA=ON -DBUILD_DEV_PLUGINS=ON"
   fi
-  if [ ${wbkt} -eq 0 ]; then
-    flags="${flags} -DCHAT_TYPE=basic"
-  else
-    flags="${flags} -DCHAT_TYPE=webkit"
-  fi
   flags="${flags} -DUSE_CCACHE=ON -DPLUGINS_NO_DEBUG=ON"
   wrkdir=${builddir}
   check_dir ${wrkdir}
@@ -759,25 +734,15 @@ compile_psi_mxe()
 #Сборка 32х битных версий при помощи МХЕ
 build_i686_mxe()
 {
-  #wbkt=1
   devm=1
-  wbkt=0
   compile_psi_mxe qt5
-  #devm=0
-  #wbkt=0
-  #compile_psi_mxe qt5
   archivate_all qt5
 }
 #Сборка 64х битных версий при помощи МХЕ
 build_x86_64_mxe()
 {
-  #wbkt=1
   devm=1
-  wbkt=0
   compile_psi_mxe qt5_64
-  #devm=0
-  #wbkt=0
-  #compile_psi_mxe qt5_64
   archivate_all qt5_64
 }
 #Сборка всех возможных вариантов при помощи МХЕ
@@ -810,11 +775,6 @@ build_cpack_pkgs()
   cpack_outd=${tmp_dir}/cpack_builds
   check_dir ${mxe_outd}
   cd ${builddir}
-  if [ ${iswebkit} -eq 0 ]; then
-    flags="${flags} -DCHAT_TYPE=basic"
-  else
-    flags="${flags} -DCHAT_TYPE=${chat_type}"
-  fi
   wrkdir=${builddir}
   check_dir ${wrkdir}
   cd ${wrkdir}
@@ -833,14 +793,8 @@ check_qt_deps()
 {
 if [ $defualt_qt_ver -eq 5 ]; then
   check_deps "git gcc g++ cmake libhunspell-dev libhttp-parser-dev libminizip-dev libqt5svg5-dev libqt5x11extras5-dev libsm-dev libssl-dev libxss-dev qt5keychain-dev qtmultimedia5-dev zlib1g-dev qtmultimedia5-dev libqt5multimedia5-plugins qtbase5-dev qttools5-dev qttools5-dev-tools pkg-config libqt5x11extras5-dev libgstreamer1.0-dev libgstreamer-plugins-bad1.0-dev libgstreamer-plugins-base1.0-dev ccache"
-  if [ $iswebkit -eq 1 ]; then
-    check_deps "libqt5webkit5-dev"
-  fi
 else
   check_deps "git gcc g++ cmake libhunspell-dev libhttp-parser-dev libminizip-dev qt6-svg-dev libsm-dev libssl-dev libxss-dev qtkeychain-qt6-dev qt6-multimedia-dev zlib1g-dev qt6-base-dev qt6-image-formats-plugins qt6-l10n-tools qt6-tools-dev pkg-config libgstreamer1.0-dev libgstreamer-plugins-bad1.0-dev libgstreamer-plugins-base1.0-dev ccache"
-  if [ $iswebkit -eq 1 ]; then
-    check_deps "qt6-webengine-dev"
-  fi
 fi
 }
 #Проверка зависимостей в Ubuntu
@@ -864,49 +818,33 @@ check_deps()
 #Запись настроек
 set_config ()
 {
-  local use_webkit="n"
-  if [ $iswebkit -eq 0 ]; then
-    use_webkit="n"
-  else
-    use_webkit="y"
-  fi
   local loop=1
   while [ ${loop} = 1 ];  do
     echo -e "${blue}Choose action TODO:${nocolor}
---${pink}[1]${nocolor} - Set WebKit version to use (current: ${use_webkit})
---${pink}[2]${nocolor} - Set default Qt version number(current: ${defualt_qt_ver})
---${pink}[3]${nocolor} - Set list of plugins needed to build (for all use *)
---${pink}[4]${nocolor} - Set psi+ spellcheck engine (current: ${spellchek_engine})
---${pink}[5]${nocolor} - Set psi+ sources path (current: ${buildpsi})
---${pink}[6]${nocolor} - Build Psi+ (not Psi) (current: ${build_psi_plus})
---${pink}[7]${nocolor} - Print option values
+--${pink}[1]${nocolor} - Set default Qt version number(current: ${defualt_qt_ver})
+--${pink}[2]${nocolor} - Set list of plugins needed to build (for all use *)
+--${pink}[3]${nocolor} - Set psi+ spellcheck engine (current: ${spellchek_engine})
+--${pink}[4]${nocolor} - Set psi+ sources path (current: ${buildpsi})
+--${pink}[5]${nocolor} - Build Psi+ (not Psi) (current: ${build_psi_plus})
+--${pink}[6]${nocolor} - Print option values
 --${pink}[0]${nocolor} - Do nothing"
     read deistvo
     case ${deistvo} in
-      "1" ) echo -e "Do you want use WebKit/Webengine ${pink}[y/n]${nocolor} ?"
-            read variable
-            if [ "$variable" == "y" ]; then
-              iswebkit=1
-              use_webkit="y"
-            else
-              iswebkit=0
-              use_webkit="n"
-            fi;;
-      "2" ) echo -e "Do you want to set Qt6 as default (Qt5 instead) ${pink}[y/n]${nocolor} ?"
+      "1" ) echo -e "Do you want to set Qt6 as default (Qt5 instead) ${pink}[y/n]${nocolor} ?"
             read variable
             if [ "$variable" == "y" ]; then
               defualt_qt_ver=6
             else
               defualt_qt_ver=5
             fi;;
-      "3" ) echo "Please enter plugins needed to build separated by space (* for all)"
+      "2" ) echo "Please enter plugins needed to build separated by space (* for all)"
             read variable
             if [ ! -z "$variable" ]; then
               use_plugins=${variable}
             else
               use_plugins=""
             fi;;
-      "4" ) echo -e "Please set spellcheck engine for psi+. Available values:${pink}
+      "3" ) echo -e "Please set spellcheck engine for psi+. Available values:${pink}
 hunspell
 enchant
 aspell
@@ -915,7 +853,7 @@ ${nocolor} ?"
             if [ ! -z "$variable" ]; then
               spellchek_engine=$variable
             fi;;
-      "5" ) echo "Please set psi+ sources path (absolute path, or \$HOME/path)"
+      "4" ) echo "Please set psi+ sources path (absolute path, or \$HOME/path)"
             read variable
             if [ ! -z "${variable}" ]; then
               if [ "${variable:0:5}" == "\$HOME" ]; then
@@ -926,15 +864,14 @@ ${nocolor} ?"
             else
               buildpsi=${default_buildpsi}
             fi;;
-      "6" ) echo "Do you want to build Psi+ (not Psi) ${pink}[y/n]${nocolor} ?"
+      "5" ) echo "Do you want to build Psi+ (not Psi) ${pink}[y/n]${nocolor} ?"
             read variable
             if [ "$variable" == "y" ]; then
               build_psi_plus="ON"
             else
               build_psi_plus="OFF"
             fi;;
-      "7" ) echo -e "${blue}==Options==${nocolor}
-${green}WebKit${nocolor} = ${yellow}${use_webkit}${nocolor}
+      "6" ) echo -e "${blue}==Options==${nocolor}
 ${green}Default Qt Version${nocolor} = ${yellow}${defualt_qt_ver}${nocolor}
 ${green}Plugins${nocolor} = ${yellow}${use_plugins}${nocolor}
 ${green}Spellcheck engine${nocolor} = ${yellow}${spellchek_engine}${nocolor}
@@ -945,7 +882,6 @@ ${blue}===========${nocolor}";;
             loop=0;;
     esac
   done
-  echo "$iswebkit" > ${config_file}
   echo "${defualt_qt_ver}" >> ${config_file}
   if [ "$use_plugins" == "*" ]; then
     echo "all" >> ${config_file}
