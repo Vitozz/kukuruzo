@@ -418,7 +418,7 @@ install_pp_to_home ()
   echo "***Build started***">${buildlog}
   prepare_builddir ${builddir}
   cd ${builddir}
-  flags="${DEF_CMAKE_FLAGS} -DCMAKE_BUILD_TYPE=${DEF_CMAKE_BUILD_TYPE} -DENABLE_PLUGINS=ON -DBUILD_PSIMEDIA=ON -DBUNDLED_OMEMO_C_ALL=ON -DVERBOSE_PROGRAM_NAME=ON -DCMAKE_INSTALL_PREFIX=${home}/build/psi-plus"
+  flags="${DEF_CMAKE_FLAGS} -DCMAKE_BUILD_TYPE=${DEF_CMAKE_BUILD_TYPE} -DENABLE_PLUGINS=ON -DBUILD_PSIMEDIA=ON -DBUNDLED_OMEMO_C_ALL=ON -DCMAKE_INSTALL_PREFIX=${home}/build/psi-plus"
   cd ${builddir}
   cbuild_path=${workdir}
   echo "--Starting cmake 
@@ -685,7 +685,7 @@ compile_psi_mxe()
 {
   local buildlog=${buildpsi}/build-mxe-${1}.log
   curd=$(pwd)
-  flags="-DBUNDLED_IRIS=ON -DIRIS_BUNDLED_QCA=OFF -DPSI_PLUS=${build_psi_plus} -DQT_DEFAULT_MAJOR_VERSION=5 -DPRODUCTION=ON -DBUILD_TESTING=OFF -DVERBOSE_PROGRAM_NAME=ON"
+  flags="-DBUNDLED_IRIS=ON -DIRIS_BUNDLED_QCA=OFF -DPSI_PLUS=${build_psi_plus} -DQT_DEFAULT_MAJOR_VERSION=5 -DPRODUCTION=ON -DBUILD_TESTING=OFF"
   if [ ! -d "${workdir}" ]; then
     prepare_src
   fi
@@ -767,7 +767,7 @@ build_cpack_pkgs()
 {
   local buildlog=${buildpsi}/build-cpack-${1}.log
   curd=$(pwd)
-  flags="-DCMAKE_INSTALL_PREFIX=/usr -DBUNDLED_IRIS=ON -DIRIS_BUNDLED_OMEMO_C=ON -DPSI_PLUS=${build_psi_plus} -DQT_DEFAULT_MAJOR_VERSION=${defualt_qt_ver} -DBUILD_TESTING=OFF -DVERBOSE_PROGRAM_NAME=ON -DENABLE_PLUGINS=ON -DBUILD_PSIMEDIA=ON -DBUILD_DEV_PLUGINS=ON -DUSE_CCACHE=ON -DUSE_CPACK=ON"
+  flags="-DCMAKE_INSTALL_PREFIX=/usr -DBUNDLED_IRIS=ON -DIRIS_BUNDLED_OMEMO_C=ON -DPSI_PLUS=${build_psi_plus} -DQT_DEFAULT_MAJOR_VERSION=${defualt_qt_ver} -DBUILD_TESTING=OFF -DENABLE_PLUGINS=ON -DBUILD_PSIMEDIA=ON -DBUILD_DEV_PLUGINS=ON -DUSE_CCACHE=ON -DUSE_CPACK=ON"
   if [ ! -d "${workdir}" ]; then
     prepare_src
   fi
