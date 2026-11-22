@@ -1,15 +1,15 @@
 pkgname=anykeep-git
-pkgver=nightly.0.g5da45c8
+pkgver=4.0.1.0.g3b068aa1
 pkgrel=1
 pkgdesc="Note-taking application written with Qt in mind"
 arch=('i686' 'x86_64')
-url="http://ri0n.github.io/AnyKeep"
+url="http://github.com/Ri0n/AnyKeep"
 license=('GPL3')
-depends=('qt6-base' 'qt6-tools' 'hunspell' 'qt6-multimedia')
-makedepends=('git' 'cmake')
+depends=('qt6-base' 'qt6-tools' 'hunspell' 'qt6-multimedia' 'qt6-declarative')
+makedepends=('git' 'cmake' 'extra-cmake-modules')
 optdepends=('kglobalaccel' 'kwindowsystem' 'knotifications' 'wl-clipboard')
-conflicts=(qtnote qtnote-git anykeep)
-source=("$pkgname"::"git+https://github.com/Ri0n/AnyKeep")
+conflicts=(anykeep qtnote gtnote-git)
+source=("$pkgname"::"git+https://github.com/Ri0n/AnyKeep.git")
 sha256sums=('SKIP')
 
 pkgver() {
@@ -18,21 +18,14 @@ pkgver() {
   git describe --long --tags | sed 's/^v//;s/-/./g'
 }
 
-is_installed() {
-    pacman -Q $1 &> /dev/null
-}
-
 prepare() {
     cd $pkgname
     git submodule update --init --recursive
-    if is_installed "kglobalaccel" && is_installed "kwindowsystem" && is_installed "knotifications"; then
-      makedepends+=('extra-cmake-modules' )
-    fi
 }
 
 build() {
   # BUILD HERE
-  cmake_flags="-DCMAKE_INSTALL_PREFIX=/usr -DQT_DEFAULT_MAJOR_VERSION=6"
+  cmake_flags="-DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF -DANYKEEP_XMPP_BACKEND=IRIS -DANYKEEP_BUILD_BUNDLED_IRIS=ON -DQT_DEFAULT_MAJOR_VERSION=6"
   mkdir -p $srcdir/$pkgname/build && cd $srcdir/$pkgname/build
   cmake ${cmake_flags} ..
   cmake --build . --target all

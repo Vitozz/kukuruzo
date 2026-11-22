@@ -1,7 +1,7 @@
 # Maintainer: Your Name <you@example.com>
 
 pkgname=qca3-git
-pkgver=3.0.11.r2826.g0c5e047a
+pkgver=3.2.0.r2863.g64a503a4
 pkgrel=1
 pkgdesc='Qt Cryptographic Architecture 3 (development version)'
 arch=('x86_64')
@@ -23,8 +23,14 @@ pkgver() {
   cd qca
 
   local version
-  version="$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//')"
+  # Ищем теги, начинающиеся с 'v', за которыми идет цифра (например, v3.1.2),
+  # сортируем их по правилам версий и берем последний. Затем убираем 'v'.
+  version="$(git tag -l 'v[0-9]*' --sort=v:refname | tail -n1 | sed 's/^v//')"
+
   [[ -n "$version" ]] || version=3.0.0
+
+  # Заменяем дефисы на точки на всякий случай
+  version="$(echo "$version" | tr '-' '.')"
 
   printf '%s.r%s.g%s\n' \
     "$version" \

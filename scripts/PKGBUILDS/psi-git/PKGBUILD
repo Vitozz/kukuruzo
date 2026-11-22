@@ -1,36 +1,43 @@
 #
+
 pkgname=psi-git
-pkgver=1.5.2127.g9b6f0dfa
+pkgver=1.6_b1.136.g789e7628
 pkgrel=1
 pkgdesc="Psi is a free instant messaging application designed for the XMPP network. Fast and lightweight, Psi is fully open-source and compatible with Windows, Linux, and macOS."
 url="https://psi-im.org/"
 license=('GPL2')
 arch=('x86_64')
-depends=('qt6-base' 'qt6-multimedia' 'qt6-svg'
-        'libidn' 'libxss' 'hunspell' 'qtkeychain-qt6')
-makedepends=('git' 'cmake')
+depends=('qt6-base' 'qt6-multimedia' 'libidn' 'libxss'
+        'qt6-svg' 'hunspell' 'qtkeychain-qt6'
+        'qca3-git')
+makedepends=('git' 'cmake' 'patchelf')
 provides=("psi=$pkgver" "psi-qt6-git=$pkgver")
 conflicts=('psi' 'psi-qt6-git' 'psi-webkit-qt6-git' 'psi-webkit-git')
 source=("git+https://github.com/psi-im/psi")
 sha256sums=('SKIP')
 
 pkgver() {
-  cd ${srcdir}/psi && git describe --long --tags | sed 's/^v//;s/-/./g'
+  cd psi
+  git describe --long --tags | sed 's/^v//;s/-/./g'
 }
 
 prepare() {
-  cd ${srcdir}/psi
+  cd psi
   git submodule update --init --recursive
-  mkdir -p ${srcdir}/build
 }
 
 build() {
-  cmake_flags="-DCMAKE_INSTALL_PREFIX=/usr -DBUNDLED_IRIS_ALL=ON -DUSE_X11=OFF -DCHAT_TYPE=basic -DINSTALL_PLUGINS_SDK=ON -DQT_DEFAULT_MAJOR_VERSION=6"
-  cd ${srcdir}/build
-  cmake ${cmake_flags} -S ${srcdir}/psi
-  cmake --build ${srcdir}/build --target all
+  cmake -B build -S psi \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUNDLED_IRIS=ON \
+    -DUSE_X11=OFF \
+    -DINSTALL_PLUGINS_SDK=ON \
+    -DQT_DEFAULT_MAJOR_VERSION=6 \
+    -DBUILD_TESTING=OFF
+  cmake --build build
 }
 
 package() {
-  cd ${srcdir}/build && make DESTDIR="$pkgdir" install
+  DESTDIR="$pkgdir" cmake --install build
 }
