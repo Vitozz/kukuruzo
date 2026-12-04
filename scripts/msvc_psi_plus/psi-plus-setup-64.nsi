@@ -106,6 +106,7 @@ Var PreviousUninstaller
 Var PreviousVersion
 Var PreviousInstallDir
 Var PreviousHive
+Var PreviousMode
 Var NeedVCRedist
 Var SelectedExecutable
 Var hVCRedistLabel
@@ -303,11 +304,8 @@ SectionEnd
 
 Section /o "$(STR_CREATE_SMENU_SHORTCUT_TITLE)" SEC_STARTMENU
   SectionIn 1 2 3
-
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
-
     CreateDirectory "$SMPROGRAMS\$StartMenuFolder"
-
     ${If} ${SectionIsSelected} ${SEC_BIN64}
       CreateShortCut \
         "$SMPROGRAMS\$StartMenuFolder\Psi+.lnk" \
@@ -315,20 +313,16 @@ Section /o "$(STR_CREATE_SMENU_SHORTCUT_TITLE)" SEC_STARTMENU
         "" \
         "$INSTDIR\psi-plus.exe"
     ${EndIf}
-
   !insertmacro MUI_STARTMENU_WRITE_END
 SectionEnd
 
 Section /o "$(STR_CREATE_SMENU_UNINSTALL_SHORTCUT_TITLE)" SEC_UNINSTALL_ICON
   SectionIn 1 2 3
-
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
-
     CreateDirectory "$SMPROGRAMS\$StartMenuFolder"
     CreateShortCut \
       "$SMPROGRAMS\$StartMenuFolder\Uninstall Psi+.lnk" \
       "$INSTDIR\uninstall.exe"
-
   !insertmacro MUI_STARTMENU_WRITE_END
 SectionEnd
 
@@ -375,23 +369,29 @@ Function .onInit
   ${EndIf}
 FunctionEnd
 
-; Locate a previous installation by checking the uninstall registry entries.
+; Locate a previous installation in both HKCU and HKLM.
 Function FindPreviousInstallation
   StrCpy $PreviousUninstaller ""
   StrCpy $PreviousHive ""
+  StrCpy $PreviousMode ""
   SetRegView 64
-  ReadRegStr $PreviousUninstaller SHCTX "${UNINSTALL_REGKEY}" "UninstallString"
+
+  ReadRegStr $PreviousUninstaller HKCU "${UNINSTALL_REGKEY}" "UninstallString"
   ${If} $PreviousUninstaller != ""
-    ${If} $MultiUser.InstallMode == "AllUsers"
+    StrCpy $PreviousHive "HKCU"
+    StrCpy $PreviousMode "CurrentUser"
+    ReadRegStr $PreviousVersion HKCU "${UNINSTALL_REGKEY}" "DisplayVersion"
+    ReadRegStr $PreviousInstallDir HKCU "${UNINSTALL_REGKEY}" "InstallLocation"
+  ${Else}
+    ReadRegStr $PreviousUninstaller HKLM "${UNINSTALL_REGKEY}" "UninstallString"
+    ${If} $PreviousUninstaller != ""
       StrCpy $PreviousHive "HKLM"
-    ${Else}
-      StrCpy $PreviousHive "HKCU"
+      StrCpy $PreviousMode "AllUsers"
+      ReadRegStr $PreviousVersion HKLM "${UNINSTALL_REGKEY}" "DisplayVersion"
+      ReadRegStr $PreviousInstallDir HKLM "${UNINSTALL_REGKEY}" "InstallLocation"
     ${EndIf}
   ${EndIf}
-  ${If} $PreviousUninstaller != ""
-    ReadRegStr $PreviousVersion SHCTX "${UNINSTALL_REGKEY}" "DisplayVersion"
-    ReadRegStr $PreviousInstallDir SHCTX "${UNINSTALL_REGKEY}" "InstallLocation"
-  ${EndIf}
+
   SetRegView 64
 FunctionEnd
 
@@ -405,7 +405,7 @@ AbortUpgrade:
   Abort
 ContinueUpgrade:
   Call CheckRunningPsi
-  ExecWait '$PreviousUninstaller /S /NORESTART /SUPPRESSMSGBOXES /NOCANCEL' $0
+  ExecWait '$PreviousUninstaller /S /NORESTART /SUPPRESSMSGBOXES /NOCANCEL /$PreviousMode' $0
   ${If} $0 != 0
     MessageBox MB_ICONSTOP "$(STR_PREVIOUS_REMOVE_FAILED)"
     Abort
@@ -466,9 +466,8 @@ Function RestoreComponentState
   !insertmacro RESTORE_COMPONENT "xmpp" ${SEC_XMPP}
   !insertmacro RESTORE_ALL_PLUGIN_COMPONENTS
   !insertmacro RESTORE_ALL_DICTIONARY_COMPONENTS
-
-    SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
-    StrCpy $SelectedExecutable "psi-plus.exe"
+  SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
+  StrCpy $SelectedExecutable "psi-plus.exe"
 FunctionEnd
 
 ; Display the Visual C++ Redistributable status page before installation continues.
@@ -550,8 +549,8 @@ FunctionEnd
 
 ; Keep the standard executable section selected.
 Function .onSelChange
-    SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
-    StrCpy $SelectedExecutable "psi-plus.exe"
+  SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
+  StrCpy $SelectedExecutable "psi-plus.exe"
 FunctionEnd
 
 ; Installer success callback reserved for post-install tasks.
@@ -564,7 +563,7 @@ FunctionEnd
 
 ; Launch Psi+ after installation completes.
 Function LaunchPsi
-    ExecShell open "$INSTDIR\psi-plus.exe"
+  ExecShell open "$INSTDIR\psi-plus.exe"
 FunctionEnd
 
 ; Check whether Psi+ is currently running in the uninstall context.
