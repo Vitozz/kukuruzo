@@ -1,5 +1,4 @@
 Unicode true
-RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
 !include MUI2.nsh
@@ -30,6 +29,16 @@ SetCompressor /SOLID lzma
 !define STATE_SECTION "PreviousInstallation"
 !define UNINSTALL_REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}_is1"
 
+!define MULTIUSER_EXECUTIONLEVEL Highest
+!define MULTIUSER_MUI
+!define MULTIUSER_INSTALLMODE_DEFAULT_CURRENTUSER
+!define MULTIUSER_INSTALLMODE_COMMANDLINE
+!define MULTIUSER_INSTALLMODE_INSTDIR "Psi-plus"
+!define MULTIUSER_USE_PROGRAMFILES64
+!define MULTIUSER_INSTALLMODE_INSTDIR_REGISTRY_KEY "${UNINSTALL_REGKEY}"
+!define MULTIUSER_INSTALLMODE_INSTDIR_REGISTRY_VALUENAME "InstallLocation"
+!include MultiUser.nsh
+
 !getdllversion "${WORK_DIR}\psi-plus.exe" APP_VERSION_
 !define APP_VERSION "${APP_VERSION_1}.${APP_VERSION_2}.${APP_VERSION_3}.${APP_VERSION_4}"
 
@@ -37,7 +46,6 @@ Name "Psi+"
 Caption "Psi+ x64 Setup"
 OutFile "${WORK_DIR}\out\psi-plus-${APP_VERSION}-x64-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Psi-plus"
-InstallDirRegKey HKCU "${UNINSTALL_REGKEY}" "InstallLocation"
 BrandingText "Psi+ Project"
 ShowInstDetails show
 ShowUninstDetails hide
@@ -60,15 +68,15 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "© 2008-2026 Psi+ Project"
 !define MUI_FINISHPAGE_RUN_FUNCTION LaunchPsi
 
 !insertmacro MUI_PAGE_WELCOME
+!insertmacro MULTIUSER_PAGE_INSTALLMODE
 !insertmacro MUI_PAGE_LICENSE "${PSI_SRC_DIR}\COPYING"
-
 
 Var StartMenuFolder
 
 !define INSTALL_REGKEY "Software\Psi+\Installer"
 
 !define MUI_STARTMENUPAGE_DEFAULTFOLDER "Psi+"
-!define MUI_STARTMENUPAGE_REGISTRY_ROOT HKCU
+!define MUI_STARTMENUPAGE_REGISTRY_ROOT SHCTX
 !define MUI_STARTMENUPAGE_REGISTRY_KEY "${INSTALL_REGKEY}"
 !define MUI_STARTMENUPAGE_REGISTRY_VALUENAME "Start Menu Folder"
 
@@ -98,6 +106,7 @@ Var PreviousUninstaller
 Var PreviousVersion
 Var PreviousInstallDir
 Var PreviousHive
+Var PreviousMode
 Var NeedVCRedist
 Var SelectedExecutable
 Var hVCRedistLabel
@@ -120,6 +129,17 @@ Var hVCRedistLabel
     SectionSetFlags ${section} ${SF_SELECTED}
   ${ElseIf} $0 == "0"
     SectionSetFlags ${section} 0
+  ${EndIf}
+!macroend
+
+; Check whether a process is running using the Windows tasklist command.
+!macro CHECK_PROCESS_RUNNING image
+  nsExec::ExecToStack '"$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${image}" /NH /FO CSV'
+  Pop $R1
+  Pop $R2
+  StrCpy $R3 $R2 1
+  ${If} $R3 == '"'
+    StrCpy $0 1
   ${EndIf}
 !macroend
 
@@ -146,7 +166,7 @@ Section "$(STR_COMPONENTS_TITLE)" SEC_COMMON
   SetOutPath "$INSTDIR"
   File /nonfatal /r /x ".*" "${WORK_DIR}\lib64\*.*"
   File /nonfatal "${PSI_SRC_DIR}\COPYING"
-  File "${COMMON_DIR}\README.txt"
+  File /nonfatal "${COMMON_DIR}\README.txt"
 SectionEnd
 
 Section "-Visual C++ Redistributable" SEC_VC
@@ -284,11 +304,8 @@ SectionEnd
 
 Section /o "$(STR_CREATE_SMENU_SHORTCUT_TITLE)" SEC_STARTMENU
   SectionIn 1 2 3
-
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
-
     CreateDirectory "$SMPROGRAMS\$StartMenuFolder"
-
     ${If} ${SectionIsSelected} ${SEC_BIN64}
       CreateShortCut \
         "$SMPROGRAMS\$StartMenuFolder\Psi+.lnk" \
@@ -296,20 +313,16 @@ Section /o "$(STR_CREATE_SMENU_SHORTCUT_TITLE)" SEC_STARTMENU
         "" \
         "$INSTDIR\psi-plus.exe"
     ${EndIf}
-
   !insertmacro MUI_STARTMENU_WRITE_END
 SectionEnd
 
 Section /o "$(STR_CREATE_SMENU_UNINSTALL_SHORTCUT_TITLE)" SEC_UNINSTALL_ICON
   SectionIn 1 2 3
-
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
-
     CreateDirectory "$SMPROGRAMS\$StartMenuFolder"
     CreateShortCut \
       "$SMPROGRAMS\$StartMenuFolder\Uninstall Psi+.lnk" \
       "$INSTDIR\uninstall.exe"
-
   !insertmacro MUI_STARTMENU_WRITE_END
 SectionEnd
 
@@ -324,25 +337,58 @@ SectionEnd
 
 Section "-Installer metadata"
   WriteUninstaller "$INSTDIR\uninstall.exe"
-  WriteRegStr HKCU "${UNINSTALL_REGKEY}" "DisplayName" "Psi+ ${APP_VERSION}"
-  WriteRegStr HKCU "${UNINSTALL_REGKEY}" "DisplayVersion" "${APP_VERSION}"
-  WriteRegStr HKCU "${UNINSTALL_REGKEY}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${UNINSTALL_REGKEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
-  WriteRegStr HKCU "${UNINSTALL_REGKEY}" "DisplayIcon" "$INSTDIR\psi-plus.exe"
-  WriteRegStr HKCU "${UNINSTALL_REGKEY}" "Publisher" "Psi+ Project"
-  WriteRegDWORD HKCU "${UNINSTALL_REGKEY}" "NoModify" 1
-  WriteRegDWORD HKCU "${UNINSTALL_REGKEY}" "NoRepair" 1
+  WriteRegStr SHCTX "${UNINSTALL_REGKEY}" "DisplayName" "Psi+ ${APP_VERSION}"
+  WriteRegStr SHCTX "${UNINSTALL_REGKEY}" "DisplayVersion" "${APP_VERSION}"
+  WriteRegStr SHCTX "${UNINSTALL_REGKEY}" "InstallLocation" "$INSTDIR"
+  WriteRegStr SHCTX "${UNINSTALL_REGKEY}" "UninstallString" '"$INSTDIR\uninstall.exe" /$MultiUser.InstallMode'
+  WriteRegStr SHCTX "${UNINSTALL_REGKEY}" "DisplayIcon" "$INSTDIR\psi-plus.exe"
+  WriteRegStr SHCTX "${UNINSTALL_REGKEY}" "Publisher" "Psi+ Project"
+  WriteRegDWORD SHCTX "${UNINSTALL_REGKEY}" "NoModify" 1
+  WriteRegDWORD SHCTX "${UNINSTALL_REGKEY}" "NoRepair" 1
   Call SaveInstallerState
 SectionEnd
 
-; Select the standard Psi+ binary by default when no saved state exists.
+; Select the standard Psi+ binary, desktop shortcut, and plugins by default.
 Function SetDefaultBinaryComponent
   SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
+  SectionSetFlags ${SEC_DESKTOP} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_attentionplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_autoreplyplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_battleshipgameplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_birthdayreminderplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_chessplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_cleanerplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_clientswitcherplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_conferenceloggerplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_contentdownloaderplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_enummessagesplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_extendedmenuplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_extendedoptionsplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_gomokugameplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_historykeeperplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_imageplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_imagepreviewplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_jabberdiskplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_mediaplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_messagefilterplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_noughtsandcrossesplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_openpgpplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_otrplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_pepchangenotifyplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_qipxstatusesplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_redirectorplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_skinsplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_stopspamplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_storagenotesplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_translateplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_videostatusplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_watcherplugin} ${SF_SELECTED}
   StrCpy $SelectedExecutable "psi-plus.exe"
 FunctionEnd
 
 ; Initialize the installer, validate the runtime, and handle an existing installation.
 Function .onInit
+  !insertmacro MULTIUSER_INIT
   StrCpy $SelectedExecutable "psi-plus.exe"
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "$(STR_NON_64BIT_SYSTEM)"
@@ -355,41 +401,29 @@ Function .onInit
   ${EndIf}
 FunctionEnd
 
-; Locate a previous installation by checking the uninstall registry entries.
+; Locate a previous installation in both HKCU and HKLM.
 Function FindPreviousInstallation
   StrCpy $PreviousUninstaller ""
   StrCpy $PreviousHive ""
+  StrCpy $PreviousMode ""
   SetRegView 64
+
   ReadRegStr $PreviousUninstaller HKCU "${UNINSTALL_REGKEY}" "UninstallString"
   ${If} $PreviousUninstaller != ""
     StrCpy $PreviousHive "HKCU"
+    StrCpy $PreviousMode "CurrentUser"
+    ReadRegStr $PreviousVersion HKCU "${UNINSTALL_REGKEY}" "DisplayVersion"
+    ReadRegStr $PreviousInstallDir HKCU "${UNINSTALL_REGKEY}" "InstallLocation"
   ${Else}
     ReadRegStr $PreviousUninstaller HKLM "${UNINSTALL_REGKEY}" "UninstallString"
     ${If} $PreviousUninstaller != ""
       StrCpy $PreviousHive "HKLM"
-    ${EndIf}
-  ${EndIf}
-  SetRegView 32
-  ${If} $PreviousUninstaller == ""
-    ReadRegStr $PreviousUninstaller HKCU "${UNINSTALL_REGKEY}" "UninstallString"
-    ${If} $PreviousUninstaller != ""
-      StrCpy $PreviousHive "HKCU"
-    ${Else}
-      ReadRegStr $PreviousUninstaller HKLM "${UNINSTALL_REGKEY}" "UninstallString"
-      ${If} $PreviousUninstaller != ""
-        StrCpy $PreviousHive "HKLM"
-      ${EndIf}
-    ${EndIf}
-  ${EndIf}
-  ${If} $PreviousUninstaller != ""
-    ${If} $PreviousHive == "HKCU"
-      ReadRegStr $PreviousVersion HKCU "${UNINSTALL_REGKEY}" "DisplayVersion"
-      ReadRegStr $PreviousInstallDir HKCU "${UNINSTALL_REGKEY}" "InstallLocation"
-    ${Else}
+      StrCpy $PreviousMode "AllUsers"
       ReadRegStr $PreviousVersion HKLM "${UNINSTALL_REGKEY}" "DisplayVersion"
       ReadRegStr $PreviousInstallDir HKLM "${UNINSTALL_REGKEY}" "InstallLocation"
     ${EndIf}
   ${EndIf}
+
   SetRegView 64
 FunctionEnd
 
@@ -403,7 +437,7 @@ AbortUpgrade:
   Abort
 ContinueUpgrade:
   Call CheckRunningPsi
-  ExecWait '$PreviousUninstaller /S /NORESTART /SUPPRESSMSGBOXES /NOCANCEL' $0
+  ExecWait '$PreviousUninstaller /S /NORESTART /SUPPRESSMSGBOXES /NOCANCEL /$PreviousMode' $0
   ${If} $0 != 0
     MessageBox MB_ICONSTOP "$(STR_PREVIOUS_REMOVE_FAILED)"
     Abort
@@ -411,14 +445,10 @@ ContinueUpgrade:
   Call RestorePreviousState
 FunctionEnd
 
-; Check whether either Psi+ executable is currently active in the system.
+; Check whether Psi+ is currently active in the system.
 Function IsPsiRunning
   StrCpy $0 0
-  nsProcess::_FindProcess "psi-plus.exe"
-  Pop $1
-  ${If} $1 == 0
-    StrCpy $0 1
-  ${EndIf}
+  !insertmacro CHECK_PROCESS_RUNNING "psi-plus.exe"
 FunctionEnd
 
 ; Prompt the user to exit Psi+ before an upgrade or uninstall can continue.
@@ -468,9 +498,8 @@ Function RestoreComponentState
   !insertmacro RESTORE_COMPONENT "xmpp" ${SEC_XMPP}
   !insertmacro RESTORE_ALL_PLUGIN_COMPONENTS
   !insertmacro RESTORE_ALL_DICTIONARY_COMPONENTS
-
-    SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
-    StrCpy $SelectedExecutable "psi-plus.exe"
+  SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
+  StrCpy $SelectedExecutable "psi-plus.exe"
 FunctionEnd
 
 ; Display the Visual C++ Redistributable status page before installation continues.
@@ -517,7 +546,7 @@ Function CheckVCRedist
       ${EndIf}
     ${EndIf}
   ${EndIf}
-  SetRegView 32
+  SetRegView 64
 FunctionEnd
 
 ; Download and install the required Microsoft VC++ runtime package.
@@ -550,10 +579,10 @@ Function SaveInstallerState
   !insertmacro SAVE_ALL_DICTIONARY_COMPONENTS
 FunctionEnd
 
-; Keep the standard and WebEngine executable sections mutually exclusive.
+; Keep the standard executable section selected.
 Function .onSelChange
-    SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
-    StrCpy $SelectedExecutable "psi-plus.exe"
+  SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
+  StrCpy $SelectedExecutable "psi-plus.exe"
 FunctionEnd
 
 ; Installer success callback reserved for post-install tasks.
@@ -564,24 +593,16 @@ FunctionEnd
 Function .onInstFailed
 FunctionEnd
 
-; Launch the selected Psi+ executable after installation completes.
+; Launch Psi+ after installation completes.
 Function LaunchPsi
-    ExecShell open "$INSTDIR\psi-plus.exe"
+  SetOutPath "$INSTDIR"
+  ShellExecAsUser::ShellExecAsUser "" "$INSTDIR\psi-plus.exe" "" ""
 FunctionEnd
 
 ; Check whether Psi+ is currently running in the uninstall context.
 Function un.IsPsiRunning
   StrCpy $0 0
-  nsProcess::_FindProcess "psi-plus.exe"
-  Pop $1
-  ${If} $1 == 0
-    StrCpy $0 1
-  ${EndIf}
-  nsProcess::_FindProcess "psi-plus-webengine.exe"
-  Pop $1
-  ${If} $1 == 0
-    StrCpy $0 1
-  ${EndIf}
+  !insertmacro CHECK_PROCESS_RUNNING "psi-plus.exe"
 FunctionEnd
 
 ; Ask the user to close Psi+ before uninstalling it.
@@ -608,6 +629,7 @@ FunctionEnd
 
 ; Initialize the uninstaller and stop running Psi+ processes before removing it.
 Function un.onInit
+  !insertmacro MULTIUSER_UNINIT
   Call un.CheckRunningPsi
   !insertmacro MUI_STARTMENU_GETFOLDER Application $StartMenuFolder
 FunctionEnd
@@ -622,8 +644,7 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\Psi+ (x64)\Uninstall Psi+.lnk"
   RMDir "$SMPROGRAMS\Psi+"
   DeleteRegKey HKCR "xmpp"
-  DeleteRegKey HKCU "${UNINSTALL_REGKEY}"
-  DeleteRegKey HKLM "${UNINSTALL_REGKEY}"
-  DeleteRegKey HKCU "${INSTALL_REGKEY}"
+  DeleteRegKey SHCTX "${UNINSTALL_REGKEY}"
+  DeleteRegKey SHCTX "${INSTALL_REGKEY}"
   RMDir /r "$INSTDIR"
 SectionEnd

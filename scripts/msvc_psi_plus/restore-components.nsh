@@ -19,7 +19,6 @@
   !insertmacro SAVE_COMPONENT "imageplugin" ${SEC_PLUGIN_imageplugin}
   !insertmacro SAVE_COMPONENT "imagepreviewplugin" ${SEC_PLUGIN_imagepreviewplugin}
   !insertmacro SAVE_COMPONENT "jabberdiskplugin" ${SEC_PLUGIN_jabberdiskplugin}
-  !insertmacro SAVE_COMPONENT "juickplugin" ${SEC_PLUGIN_juickplugin}
   !insertmacro SAVE_COMPONENT "mediaplugin" ${SEC_PLUGIN_mediaplugin}
   !insertmacro SAVE_COMPONENT "messagefilterplugin" ${SEC_PLUGIN_messagefilterplugin}
   !insertmacro SAVE_COMPONENT "noughtsandcrossesplugin" ${SEC_PLUGIN_noughtsandcrossesplugin}
@@ -54,7 +53,6 @@
   !insertmacro RESTORE_COMPONENT "imageplugin" ${SEC_PLUGIN_imageplugin}
   !insertmacro RESTORE_COMPONENT "imagepreviewplugin" ${SEC_PLUGIN_imagepreviewplugin}
   !insertmacro RESTORE_COMPONENT "jabberdiskplugin" ${SEC_PLUGIN_jabberdiskplugin}
-  !insertmacro RESTORE_COMPONENT "juickplugin" ${SEC_PLUGIN_juickplugin}
   !insertmacro RESTORE_COMPONENT "mediaplugin" ${SEC_PLUGIN_mediaplugin}
   !insertmacro RESTORE_COMPONENT "messagefilterplugin" ${SEC_PLUGIN_messagefilterplugin}
   !insertmacro RESTORE_COMPONENT "noughtsandcrossesplugin" ${SEC_PLUGIN_noughtsandcrossesplugin}
