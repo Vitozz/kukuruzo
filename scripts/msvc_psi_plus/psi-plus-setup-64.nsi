@@ -348,9 +348,41 @@ Section "-Installer metadata"
   Call SaveInstallerState
 SectionEnd
 
-; Select the standard Psi+ binary by default when no saved state exists.
+; Select the standard Psi+ binary, desktop shortcut, and plugins by default.
 Function SetDefaultBinaryComponent
   SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
+  SectionSetFlags ${SEC_DESKTOP} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_attentionplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_autoreplyplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_battleshipgameplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_birthdayreminderplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_chessplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_cleanerplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_clientswitcherplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_conferenceloggerplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_contentdownloaderplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_enummessagesplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_extendedmenuplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_extendedoptionsplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_gomokugameplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_historykeeperplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_imageplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_imagepreviewplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_jabberdiskplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_mediaplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_messagefilterplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_noughtsandcrossesplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_openpgpplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_otrplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_pepchangenotifyplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_qipxstatusesplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_redirectorplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_skinsplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_stopspamplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_storagenotesplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_translateplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_videostatusplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_watcherplugin} ${SF_SELECTED}
   StrCpy $SelectedExecutable "psi-plus.exe"
 FunctionEnd
 
