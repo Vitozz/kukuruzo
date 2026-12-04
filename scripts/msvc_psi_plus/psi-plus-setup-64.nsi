@@ -595,7 +595,8 @@ FunctionEnd
 
 ; Launch Psi+ after installation completes.
 Function LaunchPsi
-  ExecShell open "$INSTDIR\psi-plus.exe"
+  SetOutPath "$INSTDIR"
+  ShellExecAsUser::ShellExecAsUser "" "$INSTDIR\psi-plus.exe" "" ""
 FunctionEnd
 
 ; Check whether Psi+ is currently running in the uninstall context.
