@@ -129,13 +129,6 @@ Section /o "Psi+" SEC_BIN64
   File "${WORK_DIR}\psi-plus.exe"
 SectionEnd
 
-;Section /o "Psi+ WebEngine" SEC_BIN64W
-;  SectionIn 1 2 3
-;  SetOutPath "$INSTDIR"
-;  File "${WORK_DIR}\psi-plus-webengine.exe"
-;  File /r /x ".*" "${WORK_DIR}\webengine64\*.*"
-;SectionEnd
-
 Section "$(STR_COMPONENTS_TITLE)" SEC_COMMON
   SectionIn 1 2 3 RO
   SetOutPath "$INSTDIR\certs"
@@ -193,7 +186,6 @@ SectionGroup /e "$(STR_PLUGINS_TITLE)" SEC_PLUGINS
 !insertmacro PLUGIN_SECTION imageplugin "Image plugin"
 !insertmacro PLUGIN_SECTION imagepreviewplugin "Image Preview plugin"
 !insertmacro PLUGIN_SECTION jabberdiskplugin "Jabber Disk plugin"
-!insertmacro PLUGIN_SECTION juickplugin "Juick plugin"
 !insertmacro PLUGIN_SECTION mediaplugin "PsiMedia plugin"
 !insertmacro PLUGIN_SECTION messagefilterplugin "Message Filter plugin"
 !insertmacro PLUGIN_SECTION noughtsandcrossesplugin "Noughts And Crosses plugin"
@@ -287,8 +279,6 @@ Section /o "$(STR_CREATE_DESKTOP_SHORTCUT_TITLE)" SEC_DESKTOP
   SectionIn 1 2 3
   ${If} ${SectionIsSelected} ${SEC_BIN64}
     CreateShortCut "$DESKTOP\Psi+.lnk" "$INSTDIR\psi-plus.exe" "" "$INSTDIR\psi-plus.exe"
-  ;${ElseIf} ${SectionIsSelected} ${SEC_BIN64W}
-   ; CreateShortCut "$DESKTOP\Psi+.lnk" "$INSTDIR\psi-plus-webengine.exe" "" "$INSTDIR\psi-plus-webengine.exe"
   ${EndIf}
 SectionEnd
 
@@ -305,12 +295,6 @@ Section /o "$(STR_CREATE_SMENU_SHORTCUT_TITLE)" SEC_STARTMENU
         "$INSTDIR\psi-plus.exe" \
         "" \
         "$INSTDIR\psi-plus.exe"
-    ;${ElseIf} ${SectionIsSelected} ${SEC_BIN64W}
-     ; CreateShortCut \
-     ;   "$SMPROGRAMS\$StartMenuFolder\Psi+.lnk" \
-     ;   "$INSTDIR\psi-plus-webengine.exe" \
-     ;   "" \
-     ;   "$INSTDIR\psi-plus-webengine.exe"
     ${EndIf}
 
   !insertmacro MUI_STARTMENU_WRITE_END
@@ -335,11 +319,6 @@ Section "$(STR_CREATE_XMPP_REGISTRY_ENTRY_TITLE)" SEC_XMPP
     WriteRegStr HKCR "xmpp" "URL Protocol" ""
     WriteRegStr HKCR "xmpp\DefaultIcon" "" "$INSTDIR\psi-plus.exe"
     WriteRegStr HKCR "xmpp\shell\open\command" "" '"$INSTDIR\psi-plus.exe" "--uri=%1"'
-  ;${ElseIf} ${SectionIsSelected} ${SEC_BIN64W}
-  ;  WriteRegStr HKCR "xmpp" "" "URL:XMPP Protocol"
-  ;  WriteRegStr HKCR "xmpp" "URL Protocol" ""
-  ;  WriteRegStr HKCR "xmpp\DefaultIcon" "" "$INSTDIR\psi-plus-webengine.exe"
-  ;  WriteRegStr HKCR "xmpp\shell\open\command" "" '"$INSTDIR\psi-plus-webengine.exe" "--uri=%1"'
   ${EndIf}
 SectionEnd
 
@@ -359,7 +338,6 @@ SectionEnd
 ; Select the standard Psi+ binary by default when no saved state exists.
 Function SetDefaultBinaryComponent
   SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
-  ;SectionSetFlags ${SEC_BIN64W} 0
   StrCpy $SelectedExecutable "psi-plus.exe"
 FunctionEnd
 
@@ -441,11 +419,6 @@ Function IsPsiRunning
   ${If} $1 == 0
     StrCpy $0 1
   ${EndIf}
-  ;nsProcess::_FindProcess "psi-plus-webengine.exe"
-  ;Pop $1
-  ;${If} $1 == 0
-  ;  StrCpy $0 1
-  ;${EndIf}
 FunctionEnd
 
 ; Prompt the user to exit Psi+ before an upgrade or uninstall can continue.
@@ -462,7 +435,6 @@ AbortClosePsi:
 ClosePsi:
   DetailPrint "Closing Psi+ processes..."
   ExecWait '"$SYSDIR\taskkill.exe" /F /T /IM psi-plus.exe' $1
- ; ExecWait '"$SYSDIR\taskkill.exe" /F /T /IM psi-plus-webengine.exe' $1
   Sleep 1000
   Call IsPsiRunning
   ${If} $0 != 0
@@ -490,7 +462,6 @@ FunctionEnd
 ; Restore the saved component flags and ensure exactly one executable is selected.
 Function RestoreComponentState
   !insertmacro RESTORE_COMPONENT "bin64" ${SEC_BIN64}
-  ;!insertmacro RESTORE_COMPONENT "bin64w" ${SEC_BIN64W}
   !insertmacro RESTORE_COMPONENT "desktop" ${SEC_DESKTOP}
   !insertmacro RESTORE_COMPONENT "startmenu" ${SEC_STARTMENU}
   !insertmacro RESTORE_COMPONENT "uninstall-icon" ${SEC_UNINSTALL_ICON}
@@ -498,17 +469,8 @@ Function RestoreComponentState
   !insertmacro RESTORE_ALL_PLUGIN_COMPONENTS
   !insertmacro RESTORE_ALL_DICTIONARY_COMPONENTS
 
-  ;${If} ${SectionIsSelected} ${SEC_BIN64W}
-  ;  SectionSetFlags ${SEC_BIN64} 0
-  ;  StrCpy $SelectedExecutable "psi-plus-webengine.exe"
-  ;${ElseIf} ${SectionIsSelected} ${SEC_BIN64}
-  ;  SectionSetFlags ${SEC_BIN64W} 0
-  ;  StrCpy $SelectedExecutable "psi-plus.exe"
-  ;${Else}
     SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
-   ; SectionSetFlags ${SEC_BIN64W} 0
     StrCpy $SelectedExecutable "psi-plus.exe"
-  ;${EndIf}
 FunctionEnd
 
 ; Display the Visual C++ Redistributable status page before installation continues.
@@ -580,7 +542,6 @@ Function SaveInstallerState
   WriteINIStr "${STATE_FILE}" "${STATE_SECTION}" "InstallDir" "$INSTDIR"
   WriteINIStr "${STATE_FILE}" "${STATE_SECTION}" "Executable" "$SelectedExecutable"
   !insertmacro SAVE_COMPONENT "bin64" ${SEC_BIN64}
-  ;!insertmacro SAVE_COMPONENT "bin64w" ${SEC_BIN64W}
   !insertmacro SAVE_COMPONENT "desktop" ${SEC_DESKTOP}
   !insertmacro SAVE_COMPONENT "startmenu" ${SEC_STARTMENU}
   !insertmacro SAVE_COMPONENT "uninstall-icon" ${SEC_UNINSTALL_ICON}
@@ -591,17 +552,8 @@ FunctionEnd
 
 ; Keep the standard and WebEngine executable sections mutually exclusive.
 Function .onSelChange
-  ;${If} ${SectionIsSelected} ${SEC_BIN64W}
-  ;  SectionSetFlags ${SEC_BIN64} 0
-  ;  StrCpy $SelectedExecutable "psi-plus-webengine.exe"
-  ;${ElseIf} ${SectionIsSelected} ${SEC_BIN64}
-  ;  SectionSetFlags ${SEC_BIN64W} 0
-  ;  StrCpy $SelectedExecutable "psi-plus.exe"
-  ;${Else}
     SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
-   ; SectionSetFlags ${SEC_BIN64W} 0
     StrCpy $SelectedExecutable "psi-plus.exe"
-  ;${EndIf}
 FunctionEnd
 
 ; Installer success callback reserved for post-install tasks.
@@ -614,11 +566,7 @@ FunctionEnd
 
 ; Launch the selected Psi+ executable after installation completes.
 Function LaunchPsi
-  ;${If} $SelectedExecutable == "psi-plus-webengine.exe"
-  ;  ExecShell open "$INSTDIR\psi-plus-webengine.exe"
- ; ${Else}
     ExecShell open "$INSTDIR\psi-plus.exe"
-  ;${EndIf}
 FunctionEnd
 
 ; Check whether Psi+ is currently running in the uninstall context.
@@ -650,7 +598,6 @@ AbortClosePsi:
 ClosePsi:
   DetailPrint "Closing Psi+ processes..."
   ExecWait '"$SYSDIR\taskkill.exe" /F /T /IM psi-plus.exe' $1
-  ;ExecWait '"$SYSDIR\taskkill.exe" /F /T /IM psi-plus-webengine.exe' $1
   Sleep 1000
   Call un.IsPsiRunning
   ${If} $0 != 0
