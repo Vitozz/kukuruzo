@@ -71,7 +71,6 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "© 2008-2026 Psi+ Project"
 !insertmacro MULTIUSER_PAGE_INSTALLMODE
 !insertmacro MUI_PAGE_LICENSE "${PSI_SRC_DIR}\COPYING"
 
-
 Var StartMenuFolder
 
 !define INSTALL_REGKEY "Software\Psi+\Installer"
@@ -129,6 +128,17 @@ Var hVCRedistLabel
     SectionSetFlags ${section} ${SF_SELECTED}
   ${ElseIf} $0 == "0"
     SectionSetFlags ${section} 0
+  ${EndIf}
+!macroend
+
+; Check whether a process is running using the Windows tasklist command.
+!macro CHECK_PROCESS_RUNNING image
+  nsExec::ExecToStack '"$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${image}" /NH /FO CSV'
+  Pop $R1
+  Pop $R2
+  StrCpy $R3 $R2 1
+  ${If} $R3 == '"'
+    StrCpy $0 1
   ${EndIf}
 !macroend
 
@@ -403,14 +413,10 @@ ContinueUpgrade:
   Call RestorePreviousState
 FunctionEnd
 
-; Check whether either Psi+ executable is currently active in the system.
+; Check whether Psi+ is currently active in the system.
 Function IsPsiRunning
   StrCpy $0 0
-  nsProcess::_FindProcess "psi-plus.exe"
-  Pop $1
-  ${If} $1 == 0
-    StrCpy $0 1
-  ${EndIf}
+  !insertmacro CHECK_PROCESS_RUNNING "psi-plus.exe"
 FunctionEnd
 
 ; Prompt the user to exit Psi+ before an upgrade or uninstall can continue.
@@ -542,7 +548,7 @@ Function SaveInstallerState
   !insertmacro SAVE_ALL_DICTIONARY_COMPONENTS
 FunctionEnd
 
-; Keep the standard and WebEngine executable sections mutually exclusive.
+; Keep the standard executable section selected.
 Function .onSelChange
     SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
     StrCpy $SelectedExecutable "psi-plus.exe"
@@ -556,7 +562,7 @@ FunctionEnd
 Function .onInstFailed
 FunctionEnd
 
-; Launch the selected Psi+ executable after installation completes.
+; Launch Psi+ after installation completes.
 Function LaunchPsi
     ExecShell open "$INSTDIR\psi-plus.exe"
 FunctionEnd
@@ -564,16 +570,7 @@ FunctionEnd
 ; Check whether Psi+ is currently running in the uninstall context.
 Function un.IsPsiRunning
   StrCpy $0 0
-  nsProcess::_FindProcess "psi-plus.exe"
-  Pop $1
-  ${If} $1 == 0
-    StrCpy $0 1
-  ${EndIf}
-  nsProcess::_FindProcess "psi-plus-webengine.exe"
-  Pop $1
-  ${If} $1 == 0
-    StrCpy $0 1
-  ${EndIf}
+  !insertmacro CHECK_PROCESS_RUNNING "psi-plus.exe"
 FunctionEnd
 
 ; Ask the user to close Psi+ before uninstalling it.
