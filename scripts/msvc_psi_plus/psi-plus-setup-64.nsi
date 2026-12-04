@@ -165,7 +165,7 @@ Section "$(STR_COMPONENTS_TITLE)" SEC_COMMON
   SetOutPath "$INSTDIR"
   File /nonfatal /r /x ".*" "${WORK_DIR}\lib64\*.*"
   File /nonfatal "${PSI_SRC_DIR}\COPYING"
-  File "${COMMON_DIR}\README.txt"
+  File /nonfatal "${COMMON_DIR}\README.txt"
 SectionEnd
 
 Section "-Visual C++ Redistributable" SEC_VC
