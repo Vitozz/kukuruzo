@@ -42,9 +42,14 @@ SetCompressor /SOLID lzma
 !getdllversion "${WORK_DIR}\psi-plus.exe" APP_VERSION_
 !define APP_VERSION "${APP_VERSION_1}.${APP_VERSION_2}.${APP_VERSION_3}.${APP_VERSION_4}"
 
+!define VER_HEADER "${__FILEDIR__}\version.nsh"
+!system 'powershell -NoProfile -Command "$v = (Get-Item \"${WORK_DIR}\psi-plus.exe\").VersionInfo.ProductVersion; Set-Content -Path \"${VER_HEADER}\" -Value \"!define PRODUCT_VERSION_STR `\"$v`\"\" -Encoding UTF8"' = 0
+
+!include "${VER_HEADER}"
+
 Name "Psi+"
 Caption "Psi+ x64 Setup"
-OutFile "${WORK_DIR}\out\psi-plus-${APP_VERSION}-x64-setup.exe"
+OutFile "${WORK_DIR}\out\psi-plus-${PRODUCT_VERSION_STR}-x64-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Psi-plus"
 BrandingText "Psi+ Project"
 ShowInstDetails show
