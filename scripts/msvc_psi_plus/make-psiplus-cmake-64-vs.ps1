@@ -75,7 +75,7 @@ $qtTemplate = "qt$QTVER"
 # ====== win64 VARIABLES ======
 $ARCHNAME = $binTemplate
 # ====== Qt win64 VARIABLES ======
-$QTVERSION = "6.12.0"
+$QTVERSION = "6.12.1"
 $QTARCH = "msvc2022_64"
 $QTDIR = Join-Path $QTPREFIX "$QTVERSION\$QTARCH"
 $DEFAULT_CMAKE_FLAGS = @("-DUSE_CCACHE=ON",
@@ -164,6 +164,8 @@ function Sync-GitRepository {
     # Update existing repository
     Write-Host "Repository found. Cleanup and update..." -ForegroundColor Yellow
     Push-Location $LocalPath
+    Invoke-GitCommand @("config", "--replace-all", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
+    Invoke-GitCommand @("fetch", "origin", "--prune", "--tags")
     try {
         Invoke-GitCommand @("reset", "--hard", "HEAD")
         Invoke-GitCommand @("clean", "-fdx")
@@ -290,7 +292,7 @@ function Save-BuildVersion {
         [Parameter(Mandatory)]
         [string]$Version
     )
-    $versionFilePath = Join-Path $TargetDirectory "version"
+    $versionFilePath = Join-Path $TargetDirectory ".version"
     $Version | Out-File `
         -FilePath $versionFilePath `
         -Encoding utf8
@@ -487,10 +489,8 @@ function MakeIt {
     New-Item -ItemType Directory -Path $BDIR | Out-Null
     Set-Location $BDIR
 
-    $CMAKE_FLAGS = @("-DCHAT_TYPE=$ISWEBKIT",
-                   "-DIRIS_BUNDLED_QCA=OFF",
-                   "-DBUILD_TESTING=OFF",
-                   "-DVERBOSE_PROGRAM_NAME=ON")
+    $CMAKE_FLAGS = @("-DIRIS_BUNDLED_QCA=OFF",
+                   "-DBUILD_TESTING=OFF")
     if ($ISWEBKIT -eq "basic") { $CMAKE_FLAGS += "-DTRANSLATIONS_DIR=`"$LANGSPATH\translations`"" }
     if ($USEDEBUG -eq "ON") { $CMAKE_FLAGS += "-DCMAKE_BUILD_TYPE=Debug" }
     $CMAKE_FLAGS += "-DPRODUCTION=$USEPRODUCTION"
@@ -532,7 +532,10 @@ function MakePlugins {
 
     $CMAKE_FLAGS = @("-DONLY_PLUGINS=ON",
                    "-DBUILD_DEV_PLUGINS=ON",
-                   "-DBUILD_PLUGINS=-omemoplugin",
+                   "-DBUILD_TESTING=OFF",
+                   "-DPSIMEDIA_BUILD_TESTS=OFF",
+                   "-DQCA_OTR_BUILD_TESTS=OFF",
+                   "-DQCA_OTR_BUILD_LIBOTR_INTEROP_TESTS=OFF",
                    "-DBUILD_PSIMEDIA=$BUILD_PSIMEDIA",
                    "-DPKG_CONFIG_EXECUTABLE=`"$PKG_CONFIG_EXECUTABLE`"")
     if ($USEDEBUG -eq "ON") { $CMAKE_FLAGS += "-DCMAKE_BUILD_TYPE=Debug" }
