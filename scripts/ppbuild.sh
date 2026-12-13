@@ -301,7 +301,7 @@ prepare_workspace ()
   #patch_psi
   get_psi_plus_version
   cd ${psiplus_src}
-  echo $psi_plus_version > ${workdir}/version
+  echo $psi_plus_version > ${workdir}/\.version
 }
 #Подготовка исходников из репы снапшотов
 prepare_snapshots_workspace ()
