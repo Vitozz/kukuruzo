@@ -709,6 +709,7 @@ compile_psi_mxe()
     flags="${flags} -DENABLE_PLUGINS=ON -DBUILD_PSIMEDIA=ON -DBUILD_DEV_PLUGINS=ON"
   fi
   flags="${flags} -DUSE_CCACHE=ON -DPLUGINS_NO_DEBUG=ON"
+  flags="${flags} -DCMAKE_CXX_FLAGS=\"-DNTDDI_VERSION=0x06010000\""
   wrkdir=${builddir}
   check_dir ${wrkdir}
   cd ${wrkdir}
