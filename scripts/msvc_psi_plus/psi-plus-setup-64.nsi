@@ -200,6 +200,7 @@ SectionGroup /e "$(STR_PLUGINS_TITLE)" SEC_PLUGINS
 !insertmacro PLUGIN_SECTION birthdayreminderplugin "Birthday Reminder plugin"
 !insertmacro PLUGIN_SECTION chessplugin "Chess plugin"
 !insertmacro PLUGIN_SECTION cleanerplugin "Cleaner plugin"
+!insertmacro PLUGIN_SECTION clientcapabilitiesplugin "Client Capabilities plugin"
 !insertmacro PLUGIN_SECTION clientswitcherplugin "Client Switcher plugin"
 !insertmacro PLUGIN_SECTION conferenceloggerplugin "Conference Logger plugin"
 !insertmacro PLUGIN_SECTION contentdownloaderplugin "Content Downloader plugin"
@@ -363,6 +364,7 @@ Function SetDefaultBinaryComponent
   SectionSetFlags ${SEC_PLUGIN_birthdayreminderplugin} ${SF_SELECTED}
   SectionSetFlags ${SEC_PLUGIN_chessplugin} ${SF_SELECTED}
   SectionSetFlags ${SEC_PLUGIN_cleanerplugin} ${SF_SELECTED}
+  SectionSetFlags ${SEC_PLUGIN_clientcapabilitiesplugin} ${SF_SELECTED}
   SectionSetFlags ${SEC_PLUGIN_clientswitcherplugin} ${SF_SELECTED}
   SectionSetFlags ${SEC_PLUGIN_conferenceloggerplugin} ${SF_SELECTED}
   SectionSetFlags ${SEC_PLUGIN_contentdownloaderplugin} ${SF_SELECTED}

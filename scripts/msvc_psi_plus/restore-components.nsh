@@ -8,6 +8,7 @@
   !insertmacro SAVE_COMPONENT "birthdayreminderplugin" ${SEC_PLUGIN_birthdayreminderplugin}
   !insertmacro SAVE_COMPONENT "chessplugin" ${SEC_PLUGIN_chessplugin}
   !insertmacro SAVE_COMPONENT "cleanerplugin" ${SEC_PLUGIN_cleanerplugin}
+  !insertmacro SAVE_COMPONENT "clientcapabilitiesplugin" ${SEC_PLUGIN_clientcapabilitiesplugin}
   !insertmacro SAVE_COMPONENT "clientswitcherplugin" ${SEC_PLUGIN_clientswitcherplugin}
   !insertmacro SAVE_COMPONENT "conferenceloggerplugin" ${SEC_PLUGIN_conferenceloggerplugin}
   !insertmacro SAVE_COMPONENT "contentdownloaderplugin" ${SEC_PLUGIN_contentdownloaderplugin}
@@ -42,6 +43,7 @@
   !insertmacro RESTORE_COMPONENT "birthdayreminderplugin" ${SEC_PLUGIN_birthdayreminderplugin}
   !insertmacro RESTORE_COMPONENT "chessplugin" ${SEC_PLUGIN_chessplugin}
   !insertmacro RESTORE_COMPONENT "cleanerplugin" ${SEC_PLUGIN_cleanerplugin}
+  !insertmacro RESTORE_COMPONENT "clientcapabilitiesplugin" ${SEC_PLUGIN_clientcapabilitiesplugin}
   !insertmacro RESTORE_COMPONENT "clientswitcherplugin" ${SEC_PLUGIN_clientswitcherplugin}
   !insertmacro RESTORE_COMPONENT "conferenceloggerplugin" ${SEC_PLUGIN_conferenceloggerplugin}
   !insertmacro RESTORE_COMPONENT "contentdownloaderplugin" ${SEC_PLUGIN_contentdownloaderplugin}
