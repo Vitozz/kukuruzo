@@ -28,6 +28,7 @@
   !insertmacro SAVE_COMPONENT "pepchangenotifyplugin" ${SEC_PLUGIN_pepchangenotifyplugin}
   !insertmacro SAVE_COMPONENT "qipxstatusesplugin" ${SEC_PLUGIN_qipxstatusesplugin}
   !insertmacro SAVE_COMPONENT "redirectorplugin" ${SEC_PLUGIN_redirectorplugin}
+  !insertmacro SAVE_COMPONENT "seasonalsnowplugin" ${SEC_PLUGIN_seasonalsnowplugin}
   !insertmacro SAVE_COMPONENT "skinsplugin" ${SEC_PLUGIN_skinsplugin}
   !insertmacro SAVE_COMPONENT "stopspamplugin" ${SEC_PLUGIN_stopspamplugin}
   !insertmacro SAVE_COMPONENT "storagenotesplugin" ${SEC_PLUGIN_storagenotesplugin}
@@ -63,6 +64,7 @@
   !insertmacro RESTORE_COMPONENT "pepchangenotifyplugin" ${SEC_PLUGIN_pepchangenotifyplugin}
   !insertmacro RESTORE_COMPONENT "qipxstatusesplugin" ${SEC_PLUGIN_qipxstatusesplugin}
   !insertmacro RESTORE_COMPONENT "redirectorplugin" ${SEC_PLUGIN_redirectorplugin}
+  !insertmacro RESTORE_COMPONENT "seasonalsnowplugin" ${SEC_PLUGIN_seasonalsnowplugin}
   !insertmacro RESTORE_COMPONENT "skinsplugin" ${SEC_PLUGIN_skinsplugin}
   !insertmacro RESTORE_COMPONENT "stopspamplugin" ${SEC_PLUGIN_stopspamplugin}
   !insertmacro RESTORE_COMPONENT "storagenotesplugin" ${SEC_PLUGIN_storagenotesplugin}
