@@ -27,6 +27,10 @@ use_plugins="*"
 build_psi_plus="ON"
 let cpu_count=$(grep -c ^processor /proc/cpuinfo)
 clear_tmp_on_exit=1
+is_build_all=0
+is_install_deps=0
+is_install=0
+is_devmode=0
 #
 #COLORS
 red="\e[0;31m"
@@ -282,6 +286,9 @@ EOF
 
 compile_qca3 ()
 {
+  if [ ! -d "${workdir}" ]; then
+    prepare_src
+  fi
   create_qca3_pkgbuild
   curd=$(pwd)
   cd ${tmp_dir}
@@ -303,15 +310,15 @@ compile_psiplus ()
   flags="${DEF_CMAKE_FLAGS} -DPSI_PLUS=${build_psi_plus} -DCMAKE_BUILD_TYPE=${DEF_CMAKE_BUILD_TYPE} -DBUNDLED_IRIS=ON -DIRIS_BUNDLED_QCA=OFF ${spell_flag}"
   flags="${flags} -DCMAKE_C_COMPILER=${msys_dir}/bin/clang.exe -DCMAKE_CXX_COMPILER=${msys_dir}/bin/clang++.exe -DCMAKE_PREFIX_PATH=${msys_dir}"
   flags="${flags} -DUSE_CCACHE=ON -DPLUGINS_NO_DEBUG=ON"
-  if [ ${is_install} -eq 1 ]; then
+  if [ "${is_install}" -eq 1 ]; then
     flags="${flags} -DCMAKE_INSTALL_PREFIX=${def_prefix}"
   fi
-  if [ ${is_devmode} -eq 1 ]; then
+  if [ "${is_devmode}" -eq 1 ]; then
     flags="${flags} -DDEV_MODE=ON"
   else
     flags="${flags} -DPRODUCTION=ON"
   fi
-  if [ ${is_build_all} -eq 1 ]; then
+  if [ "${is_build_all}" -eq 1 ]; then
     flags="${flags} -DENABLE_PLUGINS=ON -DBUILD_PSIMEDIA=ON -DBUILD_DEV_PLUGINS=ON ${plugins_flags}"
   fi
   cd ${bld_dir}
@@ -320,14 +327,14 @@ compile_psiplus ()
   cmake ${flags} ${workdir} &&
   echo "--Starting psi-plus compilation">>${buildlog} &&
   cmake --build . --target all --parallel ${cpu_count} 2>>${buildlog} || die "${red}There were errors. Open ${buildpsi}/build.log to see${nocolor}"
-  if [ ${is_install} -eq 1 ]; then
+  if [ "${is_install}" -eq 1 ]; then
     cmake --build . --target install  2>>${buildlog} || die "${red}There were errors. Open ${buildlog} to see${nocolor}"
   fi
-  if [ ${is_devmode} -eq 1 ]; then
+  if [ "${is_devmode}" -eq 1 ]; then
     cmake --build . --target prepare-bin prepare-bin-libs windeploy
   fi
   echo "***Build finished***">>${buildlog}
-  if [ ${is_build_all} -eq 1 ] && [ ${is_install_deps} -eq 1 ]; then
+  if [ "${is_build_all}" -eq 1 ] && [ "${is_install_deps}" -eq 1 ]; then
     cmake --build . --target install-deps #install dependencies
   fi
   cd ${curd}
@@ -352,13 +359,13 @@ compile_plugins ()
   prepare_builddir ${b_dir}
   cd ${b_dir}
   plug_cmake_flags="${DEF_CMAKE_FLAGS} -DONLY_PLUGINS=ON ${plugins_flags} -DCMAKE_BUILD_TYPE=${DEF_CMAKE_BUILD_TYPE} -DBUILD_PLUGINS=${DEF_PLUG_LIST} -DBUILD_DEV_PLUGINS=ON -DBUILD_PSIMEDIA=ON"
-  if [ ${is_install} -eq 1 ]; then
+  if [ "${is_install}" -eq 1 ]; then
     plug_cmake_flags="${plug_cmake_flags} -DCMAKE_INSTALL_PREFIX=${def_prefix}"
   fi  
   echo " "; echo "Build psi+ plugins using CMAKE started..."; echo " "
   cmake ${plug_cmake_flags} ${workdir} &&
   cmake --build . --target all --parallel ${cpu_count} && echo_done || die "${red}There were errors. Open ${buildpsi}/build.log to see${nocolor}"
-  if [ ${is_install} -eq 1 ]; then
+  if [ "${is_install}" -eq 1 ]; then
     cmake --build . --target install && echo_done
   fi
   cd ${curd}
@@ -379,6 +386,7 @@ build_all_deploy()
   is_build_all=1
   is_install_deps=0
   is_devmode=1
+  is_install=0
   compile_psiplus
 }
 
@@ -424,7 +432,6 @@ mingw-w64-clang-x86_64-lldb
 mingw-w64-clang-x86_64-ninja
 mingw-w64-clang-x86_64-ntldd
 mingw-w64-clang-x86_64-openssl
-mingw-w64-clang-x86_64-qca3-git
 mingw-w64-clang-x86_64-qt6-base
 mingw-w64-clang-x86_64-qt6-declarative
 mingw-w64-clang-x86_64-qt6-doc
@@ -451,7 +458,7 @@ ninja
 
   if ((${#missing[@]} > 0)); then
     echo "Устанавливаю: ${missing[*]}"
-    sudo pacman -S --needed "${missing[@]}"
+    pacman -S --needed "${missing[@]}"
   else
     echo "Все пакеты уже установлены"
   fi
