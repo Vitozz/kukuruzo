@@ -300,7 +300,7 @@ compile_psiplus ()
   echo "***Build started***">${buildlog}
   local bld_dir=${builddir}
   prepare_builddir ${bld_dir}
-  flags="${DEF_CMAKE_FLAGS} -DPSI_PLUS=${build_psi_plus} -DCMAKE_BUILD_TYPE=${DEF_CMAKE_BUILD_TYPE} -DBUNDLED_IRIS=ON -DIRIS_BUNDLED_USRSCTP=ON -DIRIS_BUNDLED_OMEMO_C=ON -DIRIS_BUNDLED_QCA=OFF ${spell_flag}"
+  flags="${DEF_CMAKE_FLAGS} -DPSI_PLUS=${build_psi_plus} -DCMAKE_BUILD_TYPE=${DEF_CMAKE_BUILD_TYPE} -DBUNDLED_IRIS=ON -DIRIS_BUNDLED_QCA=OFF ${spell_flag}"
   flags="${flags} -DCMAKE_C_COMPILER=${msys_dir}/bin/clang.exe -DCMAKE_CXX_COMPILER=${msys_dir}/bin/clang++.exe -DCMAKE_PREFIX_PATH=${msys_dir}"
   flags="${flags} -DUSE_CCACHE=ON -DPLUGINS_NO_DEBUG=ON"
   if [ ${is_install} -eq 1 ]; then
