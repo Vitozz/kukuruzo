@@ -248,7 +248,7 @@ patch_psi ()
 #Получение версии пси+
 get_psi_plus_version()
 {
-  local psi_tag=$(cd ${upstream_src} ; git describe --tags --abbrev=0 --exclude "windows-sdk-*")
+  local psi_tag=$(cd ${upstream_src} ; git describe --tags --abbrev=0 --exclude "windows-sdk-*" --exclude "updates*")
   local psi_num=$(cd ${upstream_src} ; git rev-list --count "${psi_tag}..HEAD")
   local psi_rev=$(cd ${upstream_src} ; git rev-parse --short HEAD)
   local sum_commit=${psi_num}
