@@ -63,6 +63,7 @@ tmp_dir=${home}/ppbuild #временный каталог для подгото
 workdir=${tmp_dir}/worksrc
 builddir=${tmp_dir}/build
 inst_path=${def_prefix} #только для пакетирования
+logdir=${home}/logs
 #
 
 # Скачивание репозитория
@@ -129,7 +130,7 @@ check_dir ()
 #Получение версии пси+
 get_psi_plus_version()
 {
-  local psi_tag=$(cd ${upstream_src} ; git describe --tags --abbrev=0 --exclude "windows-sdk-*")
+  local psi_tag=$(cd ${upstream_src} ; git describe --tags --abbrev=0 --exclude "windows-sdk-*" --exclude "updates*")
   local psi_num=$(cd ${upstream_src} ; git rev-list --count "${psi_tag}..HEAD")
   local psi_rev=$(cd ${upstream_src} ; git rev-parse --short HEAD)
   local sum_commit=${psi_num}
@@ -303,7 +304,7 @@ compile_psiplus ()
     prepare_src
   fi
   cd ${workdir}
-  local buildlog=${psimaindir}/build.log
+  local buildlog=${logdir}/psiplus-build.log
   echo "***Build started***">${buildlog}
   local bld_dir=${builddir}
   prepare_builddir ${bld_dir}
@@ -324,7 +325,7 @@ compile_psiplus ()
   cd ${bld_dir}
   echo "--Starting cmake 
   cmake ${flags} ${workdir}">>${buildlog}
-  cmake ${flags} ${workdir} &&
+  cmake ${flags} ${workdir} 2>>${buildlog} &&
   echo "--Starting psi-plus compilation">>${buildlog} &&
   cmake --build . --target all --parallel ${cpu_count} 2>>${buildlog} || die "${red}There were errors. Open ${buildpsi}/build.log to see${nocolor}"
   if [ "${is_install}" -eq 1 ]; then
@@ -357,14 +358,17 @@ compile_plugins ()
   fi
   local b_dir=${builddir}/plugins
   prepare_builddir ${b_dir}
+  local buildlog=${logdir}/plugins-build.log
+  echo "***Build started***">${buildlog}
   cd ${b_dir}
   plug_cmake_flags="${DEF_CMAKE_FLAGS} -DONLY_PLUGINS=ON ${plugins_flags} -DCMAKE_BUILD_TYPE=${DEF_CMAKE_BUILD_TYPE} -DBUILD_PLUGINS=${DEF_PLUG_LIST} -DBUILD_DEV_PLUGINS=ON -DBUILD_PSIMEDIA=ON"
   if [ "${is_install}" -eq 1 ]; then
     plug_cmake_flags="${plug_cmake_flags} -DCMAKE_INSTALL_PREFIX=${def_prefix}"
   fi  
   echo " "; echo "Build psi+ plugins using CMAKE started..."; echo " "
-  cmake ${plug_cmake_flags} ${workdir} &&
-  cmake --build . --target all --parallel ${cpu_count} && echo_done || die "${red}There were errors. Open ${buildpsi}/build.log to see${nocolor}"
+  echo -e "${plug_cmake_flags}" >> ${buildlog}
+  cmake ${plug_cmake_flags} ${workdir} 2>>${buildlog} &&
+  cmake --build . --target all --parallel ${cpu_count} 2>>${buildlog} && echo_done || die "${red}There were errors. Open ${buildpsi}/build.log to see${nocolor}"
   if [ "${is_install}" -eq 1 ]; then
     cmake --build . --target install && echo_done
   fi
