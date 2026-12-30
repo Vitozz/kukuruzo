@@ -94,8 +94,6 @@ Var StartMenuFolder
 
 !insertmacro MUI_PAGE_STARTMENU Application $StartMenuFolder
 
-; Page custom VCRedistPageCreate VCRedistPageLeave
-
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -112,9 +110,7 @@ Var PreviousVersion
 Var PreviousInstallDir
 Var PreviousHive
 Var PreviousMode
-;Var NeedVCRedist
 Var SelectedExecutable
-;Var hVCRedistLabel
 
 ; Save the selected state for each installer section so it can be restored later.
 !macro SAVE_COMPONENT key section
@@ -163,7 +159,7 @@ Section "$(STR_COMPONENTS_TITLE)" SEC_COMMON
   SetOutPath "$INSTDIR\sound"
   File /nonfatal /r /x ".*" "${WORK_DIR}\sound\*.*"
   SetOutPath "$INSTDIR"
-  File /nonfatal /r /x iconsets /x sound /x "skins\mac" /x ".*" "${RES_DIR}\*.*"
+  ;File /nonfatal /r /x iconsets /x sound /x "skins\mac" /x ".*" "${RES_DIR}\*.*"
   File /nonfatal "${WORK_DIR}\client_icons.txt"
   File /nonfatal /oname=CHANGELOG.TXT "${PSI_SRC_DIR}\CHANGELOG"
   SetOutPath "$INSTDIR\translations"
@@ -173,12 +169,6 @@ Section "$(STR_COMPONENTS_TITLE)" SEC_COMMON
   File /nonfatal "${PSI_SRC_DIR}\COPYING"
   File /nonfatal "${COMMON_DIR}\README.txt"
 SectionEnd
-
-;Section "-Visual C++ Redistributable" SEC_VC
-;  ${If} $NeedVCRedist == 1
-;    Call DownloadAndInstallVCRedist
-;  ${EndIf}
-;SectionEnd
 
 !macro PLUGIN_SECTION name text
 Section /o "${text}" SEC_PLUGIN_${name}
@@ -510,69 +500,6 @@ Function RestoreComponentState
   SectionSetFlags ${SEC_BIN64} ${SF_SELECTED}
   StrCpy $SelectedExecutable "psi-plus.exe"
 FunctionEnd
-
-; Display the Visual C++ Redistributable status page before installation continues.
-;Function VCRedistPageCreate
-;  nsDialogs::Create 1018
-;  Pop $0
-;  ${If} $0 == error
-;    Abort
-;  ${EndIf}
-;  ${NSD_CreateLabel} 0 0 100% 100u "$(STR_VC_CHECKING)"
-;  Pop $hVCRedistLabel
-;  Call CheckVCRedist
-;  ${If} $NeedVCRedist == 1
-;    ${NSD_SetText} $hVCRedistLabel "$(STR_VC_MISSING)"
-;  ${Else}
-;    ${NSD_SetText} $hVCRedistLabel "$(STR_VC_PRESENT)"
-;  ${EndIf}
-;  nsDialogs::Show
-;FunctionEnd
-
-; Placeholder for page cleanup after leaving the VC++ page.
-;Function VCRedistPageLeave
-;FunctionEnd
-
-; Check whether the required x64 Visual C++ Redistributable is installed.
-;Function CheckVCRedist
-;  StrCpy $NeedVCRedist 1
-;  SetRegView 64
-;  ClearErrors
-;  ReadRegDWORD $0 HKLM "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" "Installed"
-;  ${IfNot} ${Errors}
-;    ${If} $0 == 1
-;      ReadRegDWORD $1 HKLM "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" "Major"
-;      ReadRegDWORD $2 HKLM "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" "Minor"
-;      ReadRegDWORD $3 HKLM "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" "Bld"
-;      ${If} $1 > 14
-;        StrCpy $NeedVCRedist 0
-;      ${ElseIf} $1 == 14
-;        ${If} $2 > 40
-;          StrCpy $NeedVCRedist 0
-;        ${ElseIf} $2 == 40
-;          StrCpy $NeedVCRedist 0
-;        ${EndIf}
-;      ${EndIf}
-;    ${EndIf}
-;  ${EndIf}
-;  SetRegView 64
-;FunctionEnd
-
-; Download and install the required Microsoft VC++ runtime package.
-;Function DownloadAndInstallVCRedist
-;  DetailPrint "Downloading Microsoft Visual C++ Redistributable..."
-;  inetc::get /caption "Downloading Microsoft Visual C++ Redistributable" /canceltext "Cancel" "${VC_URL}" "$PLUGINSDIR\vc_redist.x64.exe"
-;  Pop $0
-;  ${If} $0 != "OK"
-;    MessageBox MB_ICONSTOP "$(STR_VC_DOWNLOAD_FAILED)"
-;    Abort
-;  ${EndIf}
-;  ExecWait '"$PLUGINSDIR\vc_redist.x64.exe" /install /quiet /norestart' $0
-;  ${If} $0 != 0
-;    MessageBox MB_ICONSTOP "$(STR_VC_INSTALL_FAILED)"
-;    Abort
-;  ${EndIf}
-;FunctionEnd
 
 ; Save the installer directory, selected executable, and all section states.
 Function SaveInstallerState

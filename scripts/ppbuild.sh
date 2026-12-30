@@ -701,6 +701,7 @@ compile_psi_mxe()
   if [ "$1" == "qt5" ];then
     current_prefix=${i686_mxe_prefix}
     cmakecmd=run_mxe_cmake
+    flags="${flags} -DPSI_WINDOWS_PROFILE=legacy-win7"
   elif [ "$1" == "qt5_64" ];then
     current_prefix=${x86_64_mxe_prefix}
     cmakecmd=run_mxe_cmake_64
